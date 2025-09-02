@@ -35,7 +35,7 @@ class rnn_ac(nn.Module):
         super().__init__()
 
         self.use_gpu = use_gpu
-        torch.cuda.synchronize()
+        #torch.cuda.synchronize()
         
         if rnn_mode == 'biGRU':
             obs_dim = (rnn_hidden_dim + state_dim)
@@ -59,7 +59,7 @@ class rnn_ac(nn.Module):
             logp_a = self.pi._log_prob_from_distribution(pi_dis, a)
             v = self.v(obs)
 
-            if self.use_gpu:
+            if False:
                 a = a.cpu()
                 logp_a = logp_a.cpu()
                 v = v.cpu()
@@ -84,7 +84,8 @@ class rnn_Reader(nn.Module):
         elif mode == 'biGRU':
             self.rnn_net = nn.GRU(input_dim, hidden_dim, batch_first=True, bidirectional=True)
         
-        self.use_gpu=use_gpu
+        self.use_gpu=False
+        use_gpu=False
 
         self.input_dim = input_dim
         self.hidden_dim = hidden_dim
@@ -101,7 +102,7 @@ class rnn_Reader(nn.Module):
 
         obs = torch.as_tensor(obs, dtype=torch.float32)  
 
-        if self.use_gpu:
+        if False:
             obs=obs.cuda() 
 
         moving_state = obs[self.state_dim:]
@@ -131,7 +132,7 @@ class rnn_Reader(nn.Module):
         obs_pad = pad_sequence(obs_tensor_list, batch_first = True)
         robot_state_batch = obs_pad[:, :self.state_dim] 
         batch_size = len(obs_tensor_list)
-        if self.use_gpu:
+        if False:
             robot_state_batch=robot_state_batch.cuda()
 
         def obs_tensor_reform(obs_tensor):
@@ -143,7 +144,7 @@ class rnn_Reader(nn.Module):
         re_mov_list = list(map(lambda o: obs_tensor_reform(o), obs_tensor_list))
         re_mov_pad = pad_sequence(re_mov_list, batch_first = True)
 
-        if self.use_gpu:
+        if False:
             re_mov_pad=re_mov_pad.cuda()
 
         moving_state_pack = pack_padded_sequence(re_mov_pad, mov_len, batch_first=True, enforce_sorted=False)
@@ -198,7 +199,7 @@ class GaussianActor(Actor):
 
         log_std = -1 * np.ones(act_dim, dtype=np.float32)
 
-        if use_gpu:
+        if False:
             self.log_std = torch.nn.Parameter(torch.as_tensor(log_std, device=torch.device('cuda')))
             self.net_out=self.net_out.cuda()
         else:
@@ -221,7 +222,7 @@ class GaussianActor(Actor):
         
     def _log_prob_from_distribution(self, pi, act):
 
-        if self.use_gpu:
+        if False:
             act = act.cuda()
 
         return pi.log_prob(act).sum(axis=-1)    # Last axis sum needed for Torch Normal distribution
@@ -233,7 +234,7 @@ class Critic(nn.Module):
         super().__init__()
         self.v_net = mlp([obs_dim] + list(hidden_sizes) + [1], activation, output_activation)
 
-        if use_gpu:
+        if False:
             self.v_net = self.v_net.cuda()
 
         self.rnn_reader = rnn_reader

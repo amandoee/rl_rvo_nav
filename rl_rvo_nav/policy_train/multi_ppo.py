@@ -114,7 +114,7 @@ class multi_ppo:
         self.vf_optimizer = Adam(self.ac.v.parameters(), lr=vf_lr)
 
         if con_train:
-            check_point = torch.load(load_fname)
+            check_point = torch.load(load_fname,map_location=torch.device('cpu'))
             self.ac.load_state_dict(check_point['model_state'], strict=True)
             self.ac.train()
             # self.ac.eval()
@@ -145,7 +145,7 @@ class multi_ppo:
         self.save_result = save_result
         self.counter = counter
         self.pt = post_train(test_env, reset_mode=reset_mode, inf_print=False, render=False)
-        torch.cuda.synchronize()
+        #torch.cuda.synchronize()
 
         self.lr_decay_epoch = lr_decay_epoch
         self.max_update_num = max_update_num
@@ -319,7 +319,7 @@ class multi_ppo:
 
     def compute_loss_v(self, data):
         obs, ret = data['obs'], data['ret']
-        if self.use_gpu:
+        if False:
             ret = ret.cuda()
         return ((self.ac.v(obs) - ret)**2).mean()
 
@@ -327,7 +327,7 @@ class multi_ppo:
          # Set up function for computing PPO policy loss
         obs, act, adv, logp_old = data['obs'], data['act'], data['adv'], data['logp']
 
-        if self.use_gpu:
+        if False:
             logp_old = logp_old.cuda()
             adv = adv.cuda()
 
